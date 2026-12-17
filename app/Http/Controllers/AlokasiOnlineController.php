@@ -16,7 +16,7 @@ class AlokasiOnlineController extends Controller {
    }
    if($old)return $old->fingerprint===$hash?response()->json(['data'=>json_decode($old->item,true)]):Problem::konflik($r,'alokasi-ganda','Konflik','Isi pesanan berubah.');
    $rows=[];foreach($d['item'] as $i){
-    $v=DB::table('varian_katalog as v')->join('produk_katalog as p','p.id','=','v.produk_id')->where('v.id',$i['id'])->where('p.aktif',true)->first(['v.barang_id','v.ukuran','v.warna','p.nama','p.berat_gram','p.harga_diskon']);
+    $v=DB::table('varian_katalog as v')->join('produk_katalog as p','p.id','=','v.produk_id')->where('v.id',$i['id'])->where('p.aktif',true)->where('v.aktif',true)->where('v.mandiri',true)->lockForUpdate()->first(['v.barang_id','v.ukuran','v.warna','p.nama','p.berat_gram','p.harga_diskon']);
     if(!$v)return Problem::konflik($r,'varian-hilang','Varian tidak tersedia','Perbarui keranjang.');
     $rows[]=['v'=>$v,'jumlah'=>$i['jumlah']];
    }
