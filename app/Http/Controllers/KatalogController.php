@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 class KatalogController extends Controller {
- private const KONTEN=['brand','wa','hero','promo','flash_sale','tentang','cara_belanja'];
+ private const KONTEN=['brand','wa','hero','promo','flash_sale','tentang','cara_belanja','tentang_html','cara_belanja_html','seo_title','seo_description','banner_gambar'];
  public function index(Request $r){
   $d=$r->validate(['q'=>'nullable|string|max:100','kategori'=>'nullable|uuid']);
   $q=DB::table('produk_katalog')->where('aktif',true);
@@ -139,5 +139,5 @@ class KatalogController extends Controller {
    DB::table('varian_katalog')->where('id',$id)->update(['barang_id'=>$baru,'mandiri'=>true,'aktif'=>true,'updated_at'=>now()]);return response()->json(['id'=>$id,'barang_id'=>$baru]);
   },3);
  }
- public function simpanKonten(Request $r){$rules=array_fill_keys(self::KONTEN,'nullable|string|max:10000');$rules['wa']='nullable|regex:/^[0-9]{8,16}$/';$rules['flash_sale']='nullable|date';$d=$r->validate($rules);foreach($d as $k=>$v)DB::table('konten_toko')->updateOrInsert(['kunci'=>$k],['nilai'=>$v]);return $this->konten();}
+ public function simpanKonten(Request $r){$rules=array_fill_keys(self::KONTEN,'nullable|string|max:10000');$rules['seo_title']='nullable|string|max:70';$rules['seo_description']='nullable|string|max:160';$rules['wa']='nullable|regex:/^[0-9]{8,16}$/';$rules['flash_sale']='nullable|date';$rules['banner_gambar']=['nullable','string','regex:~^/toko/gambar/[0-9a-fA-F-]{36}$~'];$d=$r->validate($rules);if(!empty($d['banner_gambar'])){$id=basename($d['banner_gambar']);if(!Str::isUuid($id)||!DB::table('gambar_katalog')->where('id',$id)->exists())throw \Illuminate\Validation\ValidationException::withMessages(['banner_gambar'=>'Gambar banner tidak ditemukan.']);}foreach($d as $k=>$v)DB::table('konten_toko')->updateOrInsert(['kunci'=>$k],['nilai'=>$v]);return $this->konten();}
 }
