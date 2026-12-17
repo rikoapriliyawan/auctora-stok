@@ -13,3 +13,5 @@ Route::prefix('v1')->group(function () {
         Route::patch('/barang/{id}/stok', [BarangController::class, 'ubahStok'])->whereUuid('id');
     });
 });
+
+require __DIR__.'/katalog.php';
