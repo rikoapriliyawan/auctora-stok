@@ -22,7 +22,11 @@ class PemrosesPembayaran
             throw new InvalidArgumentException('Format event tidak dikenal.');
         }
 
-        return DB::transaction(function () use ($eventId, $item) {
+        return DB::transaction(function () use ($eventId, $item, $pesan) {
+            $order = $pesan['data']['pesanan_id'] ?? null;
+            if (is_string($order) && \Illuminate\Support\Str::isUuid($order) && DB::table('alokasi_online')->where('id', $order)->exists()) {
+                return DB::table('event_diproses')->insertOrIgnore(['event_id'=>$eventId,'created_at'=>now(),'updated_at'=>now()]) === 1;
+            }
             if (DB::table('event_diproses')->where('event_id', $eventId)->exists()) {
                 return false;
             }

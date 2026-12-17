@@ -25,11 +25,77 @@ class KatalogController extends Controller {
   if($id){if(!DB::table('produk_katalog')->where('id',$id)->exists())return Problem::tidakDitemukan($r,'Produk tidak ditemukan','Produk tidak ditemukan.');DB::table('produk_katalog')->where('id',$id)->update($d+['updated_at'=>now()]);}else{$id=(string)Str::uuid();DB::table('produk_katalog')->insert($d+['id'=>$id,'created_at'=>now(),'updated_at'=>now()]);}return response()->json(['id'=>$id]);
  }
  public function hapusProduk(Request $r,string $id){if(!DB::table('produk_katalog')->where('id',$id)->delete())return Problem::tidakDitemukan($r,'Produk tidak ditemukan','Produk tidak ditemukan.');return response()->json(['id'=>$id]);}
+
  public function simpanVarian(Request $r,string $id){
-  $d=$r->validate(['barang_id'=>'required|uuid|exists:barang,id|unique:varian_katalog,barang_id','ukuran'=>'required|string|max:30','warna'=>'required|string|max:50']);
-  if(!DB::table('produk_katalog')->where('id',$id)->exists())return Problem::tidakDitemukan($r,'Produk tidak ditemukan','Produk tidak ditemukan.');
-  if(DB::table('varian_katalog')->where('produk_id',$id)->where('ukuran',$d['ukuran'])->where('warna',$d['warna'])->exists())return Problem::konflik($r,'varian-ganda','Varian sudah ada','Ukuran dan warna sudah digunakan.');
-  $v=(string)Str::uuid();DB::table('varian_katalog')->insert($d+['id'=>$v,'produk_id'=>$id,'created_at'=>now(),'updated_at'=>now()]);return response()->json(['id'=>$v],201);
+  $r->merge([
+   'ukuran' => strtoupper(trim((string)$r->input('ukuran'))),
+   'warna' => trim((string)$r->input('warna')),
+  ]);
+
+  $d = $r->validate([
+   'ukuran' => 'required|string|max:30',
+   'warna' => 'required|string|max:50',
+   'harga' => 'required|integer|min:1|max:100000000',
+   'stok' => 'required|integer|min:0|max:1000000',
+   'barang_id' => 'prohibited',
+  ]);
+
+  return DB::transaction(function() use ($r,$id,$d){
+   $produk = DB::table('produk_katalog')
+    ->where('id',$id)
+    ->lockForUpdate()
+    ->first();
+
+   if (!$produk) {
+    return Problem::tidakDitemukan(
+     $r,
+     'Produk tidak ditemukan',
+     'Produk tidak ditemukan.'
+    );
+   }
+
+   $ganda = DB::table('varian_katalog')
+    ->where('produk_id',$id)
+    ->whereRaw('LOWER(ukuran) = LOWER(?)',[$d['ukuran']])
+    ->whereRaw('LOWER(warna) = LOWER(?)',[$d['warna']])
+    ->exists();
+
+   if ($ganda) {
+    return Problem::konflik(
+     $r,
+     'varian-ganda',
+     'Varian sudah ada',
+     'Ukuran dan warna sudah digunakan.'
+    );
+   }
+
+   $barangId = (string) Str::uuid();
+   $varianId = (string) Str::uuid();
+
+   DB::table('barang')->insert([
+    'id' => $barangId,
+    'nama' => $produk->nama.' '.$d['ukuran'].'/'.$d['warna'],
+    'harga' => $d['harga'],
+    'stok' => $d['stok'],
+    'created_at' => now(),
+    'updated_at' => now(),
+   ]);
+
+   DB::table('varian_katalog')->insert([
+    'id' => $varianId,
+    'produk_id' => $id,
+    'barang_id' => $barangId,
+    'ukuran' => $d['ukuran'],
+    'warna' => $d['warna'],
+    'created_at' => now(),
+    'updated_at' => now(),
+   ]);
+
+   return response()->json([
+    'id' => $varianId,
+    'barang_id' => $barangId,
+   ],201);
+  });
  }
  public function simpanKonten(Request $r){$rules=array_fill_keys(self::KONTEN,'nullable|string|max:10000');$rules['wa']='nullable|regex:/^[0-9]{8,16}$/';$rules['flash_sale']='nullable|date';$d=$r->validate($rules);foreach($d as $k=>$v)DB::table('konten_toko')->updateOrInsert(['kunci'=>$k],['nilai'=>$v]);return $this->konten();}
 }
