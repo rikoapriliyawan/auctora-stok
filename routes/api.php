@@ -41,3 +41,11 @@ Route::prefix('v1')->group(function () {
     \Illuminate\Support\Facades\Route::post('produk/{id}', [$c, 'produkUbah']);
     \Illuminate\Support\Facades\Route::delete('produk/{id}', [$c, 'produkHapus']);
 });
+
+// Halaman toko: publik dan admin (pemilik)
+\Illuminate\Support\Facades\Route::get('v1/katalog/halaman/{slug}', [\App\Http\Controllers\HalamanTokoController::class, 'tampil'])->whereIn('slug', ['tentang-kami', 'cara-belanja']);
+\Illuminate\Support\Facades\Route::middleware('jwt:pemilik')->prefix('v1/admin')->group(function () {
+    $c = \App\Http\Controllers\HalamanTokoController::class;
+    \Illuminate\Support\Facades\Route::get('halaman/{slug}', [$c, 'tampil'])->whereIn('slug', ['tentang-kami', 'cara-belanja']);
+    \Illuminate\Support\Facades\Route::post('halaman/{slug}', [$c, 'simpan'])->whereIn('slug', ['tentang-kami', 'cara-belanja']);
+});
