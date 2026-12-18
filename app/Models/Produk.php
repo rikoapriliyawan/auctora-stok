@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Produk extends Model
+{
+    use HasUuids;
+
+    protected $table = 'produk';
+    protected $guarded = [];
+    protected $casts = ['aktif' => 'boolean'];
+
+    public function kategori(): BelongsTo
+    {
+        return $this->belongsTo(Kategori::class, 'kategori_id');
+    }
+
+    public function varian(): HasMany
+    {
+        return $this->hasMany(VarianProduk::class, 'produk_id');
+    }
+}
