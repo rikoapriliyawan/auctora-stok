@@ -26,3 +26,18 @@ Route::prefix('v1')->group(function () {
     \Illuminate\Support\Facades\Route::post('reservasi', [\App\Http\Controllers\ReservasiController::class, 'reservasi']);
     \Illuminate\Support\Facades\Route::post('rilis', [\App\Http\Controllers\ReservasiController::class, 'rilis']);
 });
+
+// Gambar katalog (publik) dan admin katalog (pemilik)
+\Illuminate\Support\Facades\Route::get('v1/katalog/gambar/{nama}', [\App\Http\Controllers\AdminKatalogController::class, 'gambar'])->where('nama', '[A-Za-z0-9._-]+');
+\Illuminate\Support\Facades\Route::middleware('jwt:pemilik')->prefix('v1/admin')->group(function () {
+    $c = \App\Http\Controllers\AdminKatalogController::class;
+    \Illuminate\Support\Facades\Route::get('kategori', [$c, 'kategoriDaftar']);
+    \Illuminate\Support\Facades\Route::post('kategori', [$c, 'kategoriBuat']);
+    \Illuminate\Support\Facades\Route::post('kategori/{id}', [$c, 'kategoriUbah']);
+    \Illuminate\Support\Facades\Route::delete('kategori/{id}', [$c, 'kategoriHapus']);
+    \Illuminate\Support\Facades\Route::get('produk', [$c, 'produkDaftar']);
+    \Illuminate\Support\Facades\Route::get('produk/{id}', [$c, 'produkDetail']);
+    \Illuminate\Support\Facades\Route::post('produk', [$c, 'produkBuat']);
+    \Illuminate\Support\Facades\Route::post('produk/{id}', [$c, 'produkUbah']);
+    \Illuminate\Support\Facades\Route::delete('produk/{id}', [$c, 'produkHapus']);
+});

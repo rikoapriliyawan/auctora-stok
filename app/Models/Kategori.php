@@ -17,4 +17,9 @@ class Kategori extends Model
     {
         return $this->hasMany(Produk::class, 'kategori_id');
     }
+
+    public function getGambarUrlAttribute(): ?string
+    {
+        return $this->gambar ? rtrim((string) config('toko.public_url'), '/').'/api/v1/katalog/gambar/'.$this->gambar : null;
+    }
 }

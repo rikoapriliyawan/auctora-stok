@@ -14,7 +14,7 @@ class KatalogController extends Controller
     public function kategori(): JsonResponse
     {
         $data = Kategori::orderBy('nama')->get()
-            ->map(fn ($k) => ['id' => $k->id, 'nama' => $k->nama, 'slug' => $k->slug, 'gambar' => $k->gambar])
+            ->map(fn ($k) => ['id' => $k->id, 'nama' => $k->nama, 'slug' => $k->slug, 'gambar' => $k->gambar_url])
             ->values()->all();
 
         return response()->json(['data' => $data]);
@@ -62,7 +62,7 @@ class KatalogController extends Controller
             'harga_diskon' => $p->harga_diskon !== null ? (int) $p->harga_diskon : null,
             'harga_efektif' => (int) ($p->harga_diskon ?? $p->harga),
             'berat_gram' => (int) $p->berat_gram,
-            'gambar' => $p->gambar,
+            'gambar' => $p->gambar_url,
             'varian' => $p->varian->sortBy([['ukuran', 'asc'], ['warna', 'asc']])->map(fn ($v) => [
                 'id' => $v->id,
                 'ukuran' => $v->ukuran,
