@@ -49,3 +49,10 @@ Route::prefix('v1')->group(function () {
     \Illuminate\Support\Facades\Route::get('halaman/{slug}', [$c, 'tampil'])->whereIn('slug', ['tentang-kami', 'cara-belanja']);
     \Illuminate\Support\Facades\Route::post('halaman/{slug}', [$c, 'simpan'])->whereIn('slug', ['tentang-kami', 'cara-belanja']);
 });
+
+// Galeri foto produk (pemilik)
+\Illuminate\Support\Facades\Route::middleware('jwt:pemilik')->prefix('v1/admin')->group(function () {
+    $c = \App\Http\Controllers\GaleriProdukController::class;
+    \Illuminate\Support\Facades\Route::post('produk/{id}/galeri', [$c, 'simpan']);
+    \Illuminate\Support\Facades\Route::delete('produk/{id}/galeri/{gid}', [$c, 'hapus']);
+});

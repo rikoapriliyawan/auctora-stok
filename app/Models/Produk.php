@@ -25,6 +25,11 @@ class Produk extends Model
         return $this->hasMany(VarianProduk::class, 'produk_id');
     }
 
+    public function galeri(): HasMany
+    {
+        return $this->hasMany(GambarProduk::class, 'produk_id')->orderBy('urutan');
+    }
+
     public function getGambarUrlAttribute(): ?string
     {
         return $this->gambar ? rtrim((string) config('toko.public_url'), '/').'/api/v1/katalog/gambar/'.$this->gambar : null;

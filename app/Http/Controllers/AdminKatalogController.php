@@ -92,7 +92,7 @@ class AdminKatalogController extends Controller
 
     public function produkDaftar(): JsonResponse
     {
-        $data = Produk::with(['kategori', 'varian'])->orderBy('nama')->get()
+        $data = Produk::with(['kategori', 'varian', 'galeri'])->orderBy('nama')->get()
             ->map(fn ($p) => $this->bentukProduk($p))->values()->all();
 
         return response()->json(['data' => $data]);
@@ -105,7 +105,7 @@ class AdminKatalogController extends Controller
             return Problem::tidakDitemukan($request, 'Produk tidak ditemukan', 'Produk dengan ID tersebut tidak ada.');
         }
 
-        return response()->json(['data' => $this->bentukProduk($p->load(['kategori', 'varian']))]);
+        return response()->json(['data' => $this->bentukProduk($p->load(['kategori', 'varian', 'galeri']))]);
     }
 
     public function produkBuat(Request $request): JsonResponse
@@ -125,7 +125,7 @@ class AdminKatalogController extends Controller
             return $p;
         });
 
-        return response()->json(['data' => $this->bentukProduk($p->load(['kategori', 'varian']))], 201);
+        return response()->json(['data' => $this->bentukProduk($p->load(['kategori', 'varian', 'galeri']))], 201);
     }
 
     public function produkUbah(Request $request, string $id): JsonResponse
@@ -168,7 +168,7 @@ class AdminKatalogController extends Controller
             }
         });
 
-        return response()->json(['data' => $this->bentukProduk($p->fresh(['kategori', 'varian']))]);
+        return response()->json(['data' => $this->bentukProduk($p->fresh(['kategori', 'varian', 'galeri']))]);
     }
 
     public function produkHapus(Request $request, string $id): JsonResponse
@@ -178,6 +178,7 @@ class AdminKatalogController extends Controller
             return Problem::tidakDitemukan($request, 'Produk tidak ditemukan', 'Produk dengan ID tersebut tidak ada.');
         }
         $this->hapusGambar($p->gambar);
+        foreach ($p->galeri as $g) { $this->hapusGambar($g->nama); }
         $p->delete();
 
         return response()->json(['data' => ['dihapus' => true]]);
@@ -307,7 +308,8 @@ class AdminKatalogController extends Controller
             'harga_diskon' => $p->harga_diskon !== null ? (int) $p->harga_diskon : null,
             'berat_gram' => (int) $p->berat_gram,
             'aktif' => (bool) $p->aktif,
-            'gambar' => $p->gambar_url,
+            'gambar' => $p->gambar_url ?? $p->galeri->first()?->url,
+            'galeri' => $p->galeri->map(fn ($g) => ['id' => $g->id, 'url' => $g->url, 'warna' => $g->warna])->values()->all(),
             'total_stok' => (int) $p->varian->sum('stok'),
             'varian' => $p->varian->sortBy([['ukuran', 'asc'], ['warna', 'asc']])->map(fn ($v) => [
                 'id' => $v->id, 'ukuran' => $v->ukuran, 'warna' => $v->warna,

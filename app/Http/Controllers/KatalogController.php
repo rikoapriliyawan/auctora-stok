@@ -22,7 +22,7 @@ class KatalogController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $q = Produk::with(['kategori', 'varian'])->where('aktif', true);
+        $q = Produk::with(['kategori', 'varian', 'galeri'])->where('aktif', true);
 
         if ($slug = $request->query('kategori')) {
             $q->whereHas('kategori', fn ($x) => $x->where('slug', $slug));
@@ -39,7 +39,7 @@ class KatalogController extends Controller
     public function show(Request $request, string $id): JsonResponse
     {
         $p = Str::isUuid($id)
-            ? Produk::with(['kategori', 'varian'])->where('aktif', true)->find($id)
+            ? Produk::with(['kategori', 'varian', 'galeri'])->where('aktif', true)->find($id)
             : null;
 
         if (! $p) {
@@ -62,7 +62,8 @@ class KatalogController extends Controller
             'harga_diskon' => $p->harga_diskon !== null ? (int) $p->harga_diskon : null,
             'harga_efektif' => (int) ($p->harga_diskon ?? $p->harga),
             'berat_gram' => (int) $p->berat_gram,
-            'gambar' => $p->gambar_url,
+            'gambar' => $p->gambar_url ?? $p->galeri->first()?->url,
+            'galeri' => $p->galeri->map(fn ($g) => ['id' => $g->id, 'url' => $g->url, 'warna' => $g->warna])->values()->all(),
             'varian' => $p->varian->sortBy([['ukuran', 'asc'], ['warna', 'asc']])->map(fn ($v) => [
                 'id' => $v->id,
                 'ukuran' => $v->ukuran,
