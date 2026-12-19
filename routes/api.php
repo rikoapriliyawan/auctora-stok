@@ -56,3 +56,8 @@ Route::prefix('v1')->group(function () {
     \Illuminate\Support\Facades\Route::post('produk/{id}/galeri', [$c, 'simpan']);
     \Illuminate\Support\Facades\Route::delete('produk/{id}/galeri/{gid}', [$c, 'hapus']);
 });
+
+// Urutan foto produk (pemilik)
+\Illuminate\Support\Facades\Route::middleware('jwt:pemilik')->prefix('v1/admin')->group(function () {
+    \Illuminate\Support\Facades\Route::post('produk/{id}/galeri/{gid}/pindah', [\App\Http\Controllers\GaleriUrutanController::class, 'pindah']);
+});

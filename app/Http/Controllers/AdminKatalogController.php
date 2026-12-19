@@ -308,7 +308,7 @@ class AdminKatalogController extends Controller
             'harga_diskon' => $p->harga_diskon !== null ? (int) $p->harga_diskon : null,
             'berat_gram' => (int) $p->berat_gram,
             'aktif' => (bool) $p->aktif,
-            'gambar' => $p->gambar_url ?? $p->galeri->first()?->url,
+            'gambar' => $p->galeri->first()?->url ?? $p->gambar_url,
             'galeri' => $p->galeri->map(fn ($g) => ['id' => $g->id, 'url' => $g->url, 'warna' => $g->warna])->values()->all(),
             'total_stok' => (int) $p->varian->sum('stok'),
             'varian' => $p->varian->sortBy([['ukuran', 'asc'], ['warna', 'asc']])->map(fn ($v) => [
